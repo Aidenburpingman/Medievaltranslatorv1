@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Medieval Translator Mega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --parchment: #f4ebd5;
+        --ink: #2c1e16;
+        --crimson: #631c1c;
+        --gold: #b38b39;
+        --wood: #1a110a;
+    }
+    body { 
+        font-family: 'Crimson Text', serif; 
+        background: var(--wood); 
+        color: var(--ink); 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+    .container {
+        background: var(--parchment);
+        width: 100%;
+        max-width: 950px;
+        padding: 40px;
+        border-radius: 4px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(139, 94, 60, 0.1);
+        border: 2px solid var(--gold);
+        position: relative;
+    }
+    .container::before {
+        content: '';
+        position: absolute;
+        top: 8px; left: 8px; right: 8px; bottom: 8px;
+        border: 1px solid var(--gold);
+        pointer-events: none;
+        opacity: 0.5;
+    }
+    h1 {
+        font-family: 'Cinzel', serif;
+        font-weight: 800;
+        color: var(--crimson);
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: 30px;
+        font-size: 2.5rem;
+        text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.5);
+    }
+    textarea {
+        width: 100%;
+        box-sizing: border-box;
+        height: 180px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.4);
+        border: 1px solid var(--gold);
+        border-radius: 4px;
+        font-family: 'Crimson Text', serif;
+        font-size: 1.3rem;
+        color: var(--ink);
+        resize: vertical;
+    }
+    button {
+        display: block;
+        margin: 20px auto;
+        padding: 15px 45px;
+        background: var(--crimson);
+        color: var(--parchment);
+        font-family: 'Cinzel', serif;
+        font-weight: 600;
+        border: 2px solid #3d1010;
+        border-radius: 3px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+    .output-container {
+        margin-top: 30px;
+        padding: 20px;
+        border-top: 2px double var(--gold);
+    }
+    .output {
+        font-style: italic;
+        font-size: 1.4rem;
+        line-height: 1.6;
+        color: var(--ink);
+        white-space: pre-wrap;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Ultimate Medieval Translator</h1>
+    <textarea id="englishInput" placeholder="Scribe thy text here..."></textarea>
+    <button onclick="translateText()">Translate Every Word</button>
+    <div class="output-container">
+        <div class="output" id="medievalOutput">Thy words shall appear here.</div>
+    </div>
+</div>
+
+<script>
+const dictionary = {
+    "hello":["hail","well met","greetings"],"hi":["hail","well met"],"hey":["hail"],
+    "friend":["companion","comrade","ally"],"enemy":["foe","villain","adversary"],
+    "king":["sovereign","monarch"],"queen":["regent","sovereign"],"man":["knave","gentleman","squire"],
+    "woman":["dame","maiden","lady"],"child":["youth","infant","youngling"],
+    "house":["abode","dwelling"],"castle":["stronghold","keep"],"food":["fare","victuals"],
+    "drink":["libation","draught"],"eat":["feast","partake"],"sleep":["slumber","repose"],
+    "run":["hasten","gallop"],"walk":["tread","amble"],"love":["adore","cherish"],
+    "happy":["blithe","joyous"],"sad":["melancholy","sorrowful"],"yes":["aye","verily"],
+    "no":["nay"],"please":["prithee","beseech"],"thanks":["gratitude"],"thank":["bless"],
+    "goodbye":["farewell"],"bye":["farewell"],"see":["behold","mark"],"look":["gaze"],
+    "come":["hither"],"go":["depart","hence"],"speak":["proclaim","utter"],
+    "say":["declare"],"story":["chronicle","tale"],"book":["tome","codex"],
+    "travel":["journey"],"work":["toil"],"war":["conflict"],"battle":["skirmish"],
+    "joy":["mirth"],"night":["eventide"],"day":["morn"],"right now":["anon"],
+    "today":["this day"],"tomorrow":["on the morrow"],"yesterday":["yester"],"daddy":["sire","father"],
+    "father":["sire","patriarch"],"mother":["matriarch","mater"],"brother":["kinsman"],
+    "sister":["kinswoman"],"rn":["anon"],"oml":["by my troth"],"lmao":["I chortle"],"lol":["I chortle"],
+    "brb":["I shall return"],"afk":["absent"],"gtg":["I must depart"],"asap":["posthaste"],
+    "idk":["I wot not"],"np":["'tis naught"],"thx":["gramercy"],"ty":["gramercy"],
+    "fyi":["be it known"],"imo":["to my mind"],"btw":["by the by"],"bruh":["sir","fellow"],
+    "money":["coin","gold"],"car":["carriage","chariot"],"phone":["device"],"internet":["scrolls"],
+    "cool":["wondrous","grand"],"bad":["vile","base"],"good":["noble","fair"],"big":["vast","grand"],
+    "small":["paltry"],"fast":["swift"],"slow":["sluggish"],"hot":["burning"],"cold":["stark"],
+    "scared":["afrighted"],"brave":["valiant"],"stupid":["witless"],"smart":["shrewd"]
+};
+
+const grammarRules = [
+    { reg: /\bam\b/gi, rep: "be" },
+    { reg: /\bare\b/gi, rep: "art" },
+    { reg: /\bis\b/gi, rep: "is" },
+    { reg: /\bwas\b/gi, rep: "hath been" },
+    { reg: /\bwere\b/gi, rep: "wast" },
+    { reg: /\bhave\b/gi, rep: "hath" },
+    { reg: /\bhas\b/gi, rep: "hath" },
+    { reg: /\bhad\b/gi, rep: "hadst" },
+    { reg: /\bdo\b/gi, rep: "doth" },
+    { reg: /\bdoes\b/gi, rep: "doth" },
+    { reg: /\bdid\b/gi, rep: "didst" },
+    { reg: /\bwill\b/gi, rep: "shall" },
+    { reg: /\bcan\b/gi, rep: "may" },
+    { reg: /\bknow\b/gi, rep: "wot" },
+    { reg: /\bknows\b/gi, rep: "wotteth" },
+    { reg: /\byou\b/gi, rep: "thee" },
+    { reg: /\byour\b/gi, rep: "thy" },
+    { reg: /\byours\b/gi, rep: "thine" },
+    { reg: /\bmy\b/gi, rep: "mine" },
+    { reg: /\bi\b/gi, rep: "I" },
+    { reg: /\bme\b/gi, rep: "me" },
+    { reg: /\bthe\b/gi, rep: "yon" },
+    { reg: /\band\b/gi, rep: "and" },
+    { reg: /\bto\b/gi, rep: "unto" },
+    { reg: /\bwith\b/gi, rep: "withal" },
+    { reg: /\bfrom\b/gi, rep: "whence" },
+    { reg: /\bhere\b/gi, rep: "hither" },
+    { reg: /\bthere\b/gi, rep: "thither" },
+    { reg: /\bwhere\b/gi, rep: "wherefore" }
+];
+
+function matchCase(orig, trans) {
+    if (orig === orig.toUpperCase()) return trans.toUpperCase();
+    if (orig[0] === orig[0].toUpperCase()) return trans[0].toUpperCase() + trans.slice(1);
+    return trans;
+}
+
+function processWord(word) {
+    let low = word.toLowerCase();
+    
+    // 1. Dictionary Match
+    if (dictionary[low]) {
+        let choices = dictionary[low];
+        return matchCase(word, choices[Math.floor(Math.random() * choices.length)]);
+    }
+
+    // 2. Grammar Rules
+    for (let rule of grammarRules) {
+        if (low.match(rule.reg)) return matchCase(word, rule.rep);
+    }
+
+    // 3. Universal Suffix Morpher (Forces "Every Word" to change)
+    let morphed = low;
+    if (low.length > 3) {
+        if (low.endsWith("ing")) morphed = low.replace(/ing$/, "ingge");
+        else if (low.endsWith("s")) morphed = low.replace(/s$/, "eth");
+        else if (low.endsWith("ed")) morphed = low.replace(/ed$/, "edst");
+        else if (!/[aeiouy]$/.test(low)) morphed = low + "e"; // Silent 'e'
+    }
+    
+    return matchCase(word, morphed);
+}
+
+function translateText() {
+    let input = document.getElementById("englishInput").value;
+    if (!input.trim()) return;
+
+    // Handle multi-word phrases from dictionary
+    Object.keys(dictionary).filter(k => k.includes(" ")).forEach(phrase => {
+        let reg = new RegExp(`\\b${phrase}\\b`, "gi");
+        input = input.replace(reg, (match) => matchCase(match, dictionary[phrase][0]));
+    });
+
+    const tokens = input.split(/(\s+|[^\w'])/);
+    const result = tokens.map(token => {
+        if (/^[a-zA-Z']+$/.test(token)) {
+            return processWord(token);
+        }
+        return token; // Leave whitespace/punctuation as is
+    });
+
+    document.getElementById("medievalOutput").textContent = result.join('');
+}
+</script>
+</body>
+</html>
